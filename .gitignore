@@ -1,0 +1,20 @@
+# data and model artefacts
+data/
+outputs/
+*.tif
+*.tiff
+*.pkl
+*.parquet
+*.npy
+*.csv
+*.zip
+
+# notebooks / python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# environment and OS
+.env
+.venv/
+.DS_Store

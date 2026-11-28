@@ -1,0 +1,14 @@
+numpy
+pandas
+pyarrow
+matplotlib
+seaborn
+scikit-learn
+imbalanced-learn
+xgboost
+optuna
+torch
+pytorch-tabnet
+joblib
+rasterio
+earthengine-api
