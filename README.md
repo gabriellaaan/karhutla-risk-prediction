@@ -55,7 +55,34 @@ Stratified 80:20 random split by year and target; test set = 198,831 rows (5,874
 * **Speed and resuming:** trials fit on a stratified subsample (`TUNE_SAMPLE`); TabNet trials are pruned; studies are stored in SQLite so an interrupted Colab session resumes.
 * **Validation scheme:** `TUNE_VALIDATION = "random"` (default, same protocol as the main experiment) or `"temporal"` (validate on the latest training year). A gain under `"random"` inherits the optimism described below and does not show better generalisation to new years.
 
-The notebook prints a manual-vs-Optuna comparison table and writes the selected settings to `outputs/best_params.json`. Tuned results are not reported in this README yet.
+The notebook prints a manual-vs-Optuna comparison table and writes the selected settings to `outputs/best_params.json`.
+
+### Result: the gain does not carry over to a new year
+
+Scores below are AUC-ROC and average precision (AP), which do not depend on the 0.5 threshold. A random ranking would score an AP equal to the share of fire cells (2.95 % in the random test split, 2.29 % in 2025).
+
+**Random split** (same test split as the main experiment, 198,831 rows). The manual column is notebook 01's settings retrained in notebook 03.
+
+| Model | AUC manual | AUC Optuna | AP manual | AP Optuna |
+|---|---|---|---|---|
+| Random Forest | 0.9086 | 0.9635 | 0.2585 | 0.4801 |
+| XGBoost | 0.9075 | 0.9758 | 0.2496 | 0.5804 |
+| TabNet | 0.8809 | 0.8955 | 0.1794 | 0.2147 |
+
+**Temporal check** (train 2021-2024, test 2025, 198,825 rows). Same protocol as the main experiment (class weights, no undersampling), so these numbers are not comparable with the temporal table above, which comes from notebook 02. TabNet was not re-run for this check.
+
+| Model | AUC manual | AUC Optuna | AP manual | AP Optuna |
+|---|---|---|---|---|
+| Random Forest | 0.8139 | 0.8180 | 0.0850 | 0.0910 |
+| XGBoost | 0.8201 | 0.8130 | 0.0861 | 0.0845 |
+
+**Reading.** Tuning raised the random-split AUC of the tree models by 0.055 (RF) and 0.068 (XGBoost), but left the 2025 AUC essentially unchanged (+0.004 RF, -0.007 XGBoost). With one seed, one test year and no confidence intervals, differences of this size are noise. The selected models are deeper than the manual ones (RF `max_depth` 24; XGBoost `max_depth` 10 with 1,000 trees, all at the edge of the search range). Because 99.9 % of the test cells also appear in training in other years, deeper models profit from recognising cells they have already seen, which a new year does not reward.
+
+Consequences:
+
+* The headline tables above keep the **manual** settings.
+* The random split is not suitable for choosing hyperparameters in this project. The tuned settings were selected on it and are reported for transparency, not as a recommendation.
+* Possible next steps: repeat the search with `TUNE_VALIDATION = "temporal"` and wider ranges (XGBoost reached the 1,000-tree cap; TabNet stopped at epoch 29 of 30 in both settings).
 
 ## Known limitations
 
@@ -65,7 +92,7 @@ These are documented so the numbers can be read in context.
 * **Random split is optimistic.** 99.9 % of the test cells also appear in the training data in other years, and neighbouring cells are spatially correlated. The temporal check is the stricter test, and its scores are lower.
 * **The temporal check is not like-for-like with the main experiment.** It uses random undersampling, library-default hyperparameters for RF and XGBoost, and a different TabNet configuration (see notebook 02). Treat it as a robustness check, not as a controlled comparison.
 * **TabNet early stopping in the original run used the test split** to select the best epoch, which can bias TabNet's test metrics slightly upward. Random Forest and XGBoost are not affected.
-* **The headline results use manually set hyperparameters** (notebook 01). Notebook 03 adds an Optuna search, but the tables above are not based on it (see *Hyperparameter tuning*).
+* **The headline results use manually set hyperparameters** (notebook 01). An Optuna search (notebook 03) raised the random-split scores but not the 2025 scores, so the tables above keep the manual settings (see *Hyperparameter tuning*).
 
 ## Repository structure
 
@@ -91,4 +118,4 @@ The Earth Engine export script that produces the GeoTIFFs is not part of this re
 
 ## Author
 
-Gaviu - [GitHub](https://github.com/gabriellaaan) - [Tableau Public](https://public.tableau.com/app/profile/alle/vizzes)
+Gabriella Mustika Anugraheni - [GitHub](https://github.com/gabriellaaan) - [Tableau Public](https://public.tableau.com/app/profile/alle/vizzes)
