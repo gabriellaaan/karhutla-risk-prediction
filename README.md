@@ -118,4 +118,4 @@ The Earth Engine export script that produces the GeoTIFFs is not part of this re
 
 ## Author
 
-Gabriella Mustika Anugraheni - [GitHub](https://github.com/gabriellaaan) - [Tableau Public](https://public.tableau.com/app/profile/alle/vizzes)
+Gavi - [GitHub](https://github.com/gabriellaaan) - [Tableau Public](https://public.tableau.com/app/profile/alle/vizzes)
